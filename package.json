@@ -1,0 +1,20 @@
+{
+  "name": "comply-wiki-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action that turns the SOC 2, ISO 27001, GDPR, HIPAA and PCI DSS checklists of comply.wiki into GitHub issues",
+  "homepage": "https://comply.wiki/integrations/github-actions",
+  "repository": "github:loruorg/comply-wiki-action",
+  "bugs": "https://github.com/loruorg/comply-wiki-action/issues",
+  "license": "MIT",
+  "author": "comply.wiki <corrections@comply.wiki> (https://comply.wiki)",
+  "type": "module",
+  "scripts": {
+    "check": "tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
