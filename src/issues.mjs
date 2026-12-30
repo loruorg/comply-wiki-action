@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 /**
  * What comply.wiki answers, as far as the action reads it.
  * @typedef {{ id: string, item: string, response: string, cite?: string, severity?: "warning" | "caution" | "note", detail?: string, url: string }} Item
- * @typedef {{ id: string, title: string, kind: "checklist" | "incident", intro?: string, items: Item[] }} Procedure
+ * @typedef {{ kind: "warning" | "caution" | "note", title?: string, body: string }} Note
+ * @typedef {{ id: string, title: string, kind: "checklist" | "incident", intro?: string, items: Item[], notes?: Note[] }} Procedure
  * @typedef {{ date: string, label: string, tentative: boolean }} Milestone
  * @typedef {{ slug: string, designation: string, fullName: string, condition: string, itemCount: number, url: string, facts: { key: string, label: string, value: string, note?: string }[], dates: Milestone[], procedures: Procedure[] }} Framework
  *
@@ -36,6 +37,9 @@ function itemText(item) {
 const taskLine = (id, text, done) => `- [${done ? "x" : " "}] ${text} <!-- ${id} ${hash(text)} -->`;
 
 const TASK = /^(\s*[-*] \[)([ xX])(\] )(.*?)\s*<!-- (\S+) ([0-9a-f]{8}) -->\s*$/;
+
+/** A note of a section as a GitHub alert. @param {Note} note */
+const alert = (note) => [`[!${note.kind.toUpperCase()}]`, ...(note.title ? [`${note.title}.`, ""] : []), ...note.body.split("\n")].map((line) => `> ${line}`.trimEnd()).join("\n");
 
 /** @param {Item} item */
 const task = (item) => ({ id: item.id, line: taskLine(item.id, itemText(item), false) + (item.detail ? `\n  ${item.detail}` : "") });
@@ -70,7 +74,7 @@ export function checklistIssues(f, { per, incidents }) {
         key,
         parent: root,
         title: `${f.designation}: ${p.title}`,
-        body: [...(p.intro ? [p.intro] : []), items.map((i) => i.line).join("\n"), FOOT, marker(key)].join("\n\n"),
+        body: [...(p.intro ? [p.intro] : []), items.map((i) => i.line).join("\n"), ...(p.notes ?? []).map(alert), FOOT, marker(key)].join("\n\n"),
         items,
       });
       continue;
@@ -81,7 +85,7 @@ export function checklistIssues(f, { per, incidents }) {
         key,
         parent: root,
         title: `${f.designation}: ${item.item}`,
-        body: [`Required state: ${item.response}`, ...(item.detail ? [item.detail] : []), `Section: ${p.title}${item.cite ? `. Clause: ${item.cite}` : ""}. [Read it on the page](${item.url})`, FOOT, marker(key)].join("\n\n"),
+        body: [`Required state: ${item.response}`, ...(item.detail ? [item.detail] : []), `Section: ${p.title}${item.cite ? `. Clause: ${item.cite}` : ""}. [Read it on the page](${item.url})`, ...(p.notes ?? []).map(alert), FOOT, marker(key)].join("\n\n"),
         items: [],
       });
     }

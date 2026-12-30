@@ -91,3 +91,11 @@ test("reminders cover the dates in the window, today included", () => {
   assert.equal(dateIssues(f, 60, new Date("2027-02-01T00:00:00Z")).length, 0);
   assert.match(dateIssues(f, 200, new Date("2027-05-01T00:00:00Z"))[0]?.body ?? "", /proposed and not yet fixed/);
 });
+
+test("the notes of a section are alerts after its tasks", () => {
+  const f = framework([item("a")]);
+  Object.assign(f.procedures[0] ?? {}, { notes: [{ kind: "note", title: "No test is required", body: "One line.\n\nAnother." }] });
+  const body = checklistIssues(f, options)[1]?.body ?? "";
+  assert.match(body, /<!-- a [0-9a-f]{8} -->\n\n> \[!NOTE\]\n> No test is required\.\n>\n> One line\.\n>\n> Another\.\n\nFrom \[comply\.wiki\]/);
+  assert.equal(keyOf(body), "x/a");
+});
